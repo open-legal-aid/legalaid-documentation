@@ -1,5 +1,7 @@
 # LegalAId - Architecture & Technical Specification
 
+> **Status Dezember 2026 – grundlegend überarbeitet.** Dieses Dokument beschreibt die **Zielarchitektur der Stufen 1/2**. Der aktuelle Stand ist **Stufe 0**: ein statisches HTML/CSS/JS-Werkzeug (Checklisten-Editor, Fristenrechner § 81 Abs. 4 AufenthG, Quellenkorpus) ohne Backend, ohne LLM, ohne personenbezogene Daten. Der bisherige Plan (Browser-Whisper, Vue-PWA, Qwen-ONNX-CPU, Postgres, Railway/Render) wurde 2026 revidiert – die Gründe und der Stufenplan stehen in [`ROADMAP-2026.md`](ROADMAP-2026.md). Dieses Dokument wurde an den entscheidenden Stellen korrigiert; verbleibende Detailpläne (z. B. Component-Struktur) beschreiben die angestrebte Stufe 1, nicht den Ist-Zustand.
+
 ## System Overview
 
 ```
@@ -17,7 +19,8 @@
 │  • Vue.js 3           │         │  • QA Verification           │
 │  • IndexedDB Cache    │         │  • Source Attribution        │
 │  • Service Worker     │         │  • Confidence Review         │
-│  • Whisper.js Audio   │         │  • Workflow Management       │
+│  • Audio (Stufe 2,    │         │  • Workflow Management       │
+│    serverseitig)     │         │                              │
 │  • WCAG 2.1 AA        │         │                              │
 └───────────────────────┘         └──────────────────────────────┘
          │                                    │
@@ -72,14 +75,14 @@
 frontend/
 ├── public/
 │   └── poc/
-│       └── whisper-poc.html          # Whisper PoC (aktuell)
+│       └── whisper-poc.html          # Browser-PoC 2025, VERWORFEN (s. ROADMAP-2026)
 │
 ├── src/
 │   ├── components/
 │   │   ├── SessionManager.vue        # Workflow-Management
 │   │   ├── DocumentChecklist.vue     # Dokument-Prüfung
 │   │   ├── TerminPrep.vue            # Terminvorbereitung
-│   │   ├── AudioInput.vue            # Whisper.js Integration
+│   │   ├── AudioInput.vue            # Audio-Upload (Stufe 2: serverseitige Transkription)
 │   │   └── QADashboard.vue           # Quality Assurance
 │   │
 │   ├── stores/                       # Pinia State Management
@@ -90,7 +93,7 @@ frontend/
 │   ├── services/
 │   │   ├── api.ts                    # Backend API Client
 │   │   ├── indexeddb.ts              # Local Cache
-│   │   ├── whisper.ts                # Audio Processing
+│   │   ├── whisper.ts                # Audio-Client (Stufe 2; faster-whisper serverseitig)
 │   │   └── accessibility.ts          # A11y Utilities
 │   │
 │   ├── utils/
@@ -327,7 +330,7 @@ Vector Embedding (BGE-M3):
 ├─ Multi-lingual support (Arabisch, Türkisch, etc.)
 ├─ Dense vectors (768-dim)
 ├─ Semantic understanding
-└─ Stored in Postgres vector extension (pgvector)
+└─ Stored in SQLite + sqlite-vec (Stufe 1; Postgres/pgvector optional ab Stufe 2 bei Multi-Tenant-Betrieb)
 
 Hybrid Search Strategy:
 ├─ Query: "Welche Dokumente für Aufenthaltserlaubnis?"
@@ -340,7 +343,7 @@ Qwen 2.5 7B LLM:
 ├─ Context: Top 3 chunks + System Prompt
 ├─ Generation: "Laut [Source]: Dokumente sind [...]"
 ├─ Output: Structured response with metadata
-└─ ONNX Runtime: CPU inference (no GPU required)
+└─ Ausführung: GPU-Server empfohlen; reine CPU-Inferenz mit 7B-Modellen liegt realistisch im einstelligen Sekunden- bis Minutenbereich pro Antwort, NICHT unter 3 s. Für Stufe 1 wird ein kleineres quantisiertes Modell (GGUF via llama.cpp) oder eine gehostete API des Trägervereins geprüft – Benchmarks werden vor Produktivsetzung veröffentlicht.
 ```
 
 ### Data Models
@@ -380,34 +383,32 @@ class Session(BaseModel):
 
 ### Local Development
 
+Historischer Entwurf der Konzeptphase 2025 – wird für Stufe 1 angepasst (SQLite/sqlite-vec statt Postgres; LLM-Ausführung erst nach Benchmark-Entscheidung):
+
 ```bash
-# Docker Compose for local dev
+# Docker Compose for local dev (Stufe 1 – Entwurf)
 version: '3.8'
+
 services:
   frontend:
-    image: node:16
+    image: node:20
     ports: ["5173:5173"]
     volumes: ["./frontend:/app"]
     command: "npm run dev"
 
   backend:
-    image: python:3.11
+    image: python:3.12
     ports: ["8000:8000"]
-    volumes: ["./backend:/app"]
-    environment:
-      - QWEN_MODEL_PATH=/models/qwen-2.5-7b
+    volumes: ["./backend:/app", "./data:/data"]
+    # LLM: GGUF via llama.cpp oder API des Trägervereins –
+    # Entscheidung nach Benchmark (siehe Performance Targets)
     command: "uvicorn main:app --reload"
-
-  postgres:
-    image: postgres:15-pgvector
-    ports: ["5432:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
-    environment:
-      - POSTGRES_DB=legalaId
-      - POSTGRES_PASSWORD=dev_pw
+    # Persistenz: SQLite-Datei unter /data (Backup = Dateikopie)
 ```
 
-### Production Deployment (Railway/Render)
+### Production Deployment (Trägerverein-Hosting, entschiedene Option)
+
+Entscheidung 2026: Der Produktivbetrieb (Stufe 1) erfolgt beim späteren Trägerverein / #LeaveNoOneBehind auf gemieteter europäischer Infrastruktur (AVV/TOMs und ggf. DSFA zentral beim Verein). Railway/Render-Kostenlos-Tier entfällt (DSGVO-Drittland-Risiko, Preismodell, keine Kontrolle). Selbst-Hosting per Docker bleibt für NGOs möglich.
 
 ```dockerfile
 FROM python:3.11-slim as builder
@@ -486,13 +487,14 @@ server {
 
 ## Performance Targets
 
-| Metric | Target | Method |
+| Metric | Target | Method / ehrliche Einordnung |
 |--------|--------|--------|
-| Page Load | < 2s | Service Worker caching |
-| RAG Query | < 3s | Vector search optimization |
-| Audio Transcription | < 5s (10s audio) | Browser-native Whisper |
-| Offline Functionality | 100% | Service Worker + IndexedDB |
-| Mobile Performance | 80+ Lighthouse | Code splitting, lazy loading |
+| Page Load Stufe 0 | < 1s | statische Dateien, keine externen Requests (gemessen im Prototyp) |
+| Retrieval (Vektorsuche) Stufe 1 | < 1s | sqlite-vec auf kuratiertem Korpus |
+| LLM-Antwort Stufe 1 | 2–15 s, modellabhängig | kleinere quantisierte Modelle; < 3 s auf reiner CPU mit 7B ist NICHT realistisch und wurde als Ziel gestrichen – Benchmarks folgen vor Produktivsetzung |
+| Audio-Transkription Stufe 2 | ca. Echtzeit (faster-whisper int8, GPU) | serverseitig, DE/AR/TR; Whisper unterstützt u. a. KEIN Tigrinya |
+| Offline-Funktionalität Stufe 0 | 100 % der Kernfunktionen | reine statische App; Häkchen/Fall-Pseudonyme im lokalen Browser-Speicher |
+| Mobile Performance | 90+ Lighthouse angestrebt | Code splitting, keine externen Schriftarten/Skripte |
 
 ---
 
@@ -502,13 +504,13 @@ server {
 |-----------|--------|-----|
 | Frontend | Vue.js 3 | Smaller bundle, good DX, WCAG support |
 | Backend | FastAPI | Type hints, speed, async support |
-| LLM | Qwen 2.5 7B | German quality, Apache license, CPU inference |
+| LLM (Stufe 1) | kleinere quantisierte Modelle (GGUF/llama.cpp), Qwen-Familie als Kandidat | German quality, Apache license; ehrlich: 7B auf CPU ist langsam – Endauswahl nach Benchmark |
 | RAG | LlamaIndex | Modular, extensible, good documentation |
-| Vector DB | Postgres pgvector | Self-hostable, no vendor lock-in |
-| Audio | Whisper.js | Browser-native, no server required, 10 languages |
+| Vector DB (Stufe 1) | SQLite + sqlite-vec | eine Datei, Backup trivial, für kuratierten Korpus ausreichend; pgvector optional später |
+| Audio (Stufe 2) | faster-whisper (serverseitig) | Browser-Whisper verworfen (Qualität/Latenz/Modellgröße); Sprachen DE/AR/TR — KEIN Tigrinya |
 | Search | Hybrid (Vector+BM25) | Semantic + lexical best-of-both |
 
 ---
 
-**Letzte Aktualisierung**: Dezember 2025
-**Status**: MVP Phase - Concept Phase concluded
+**Letzte Aktualisierung**: Dezember 2026
+**Status**: Stufe 0 live (statisches Werkzeug, kein LLM). Dieses Dokument beschreibt die Zielarchitektur Stufe 1/2 – siehe [ROADMAP-2026.md](ROADMAP-2026.md) für Stufenplan und revidierte Entscheidungen.
