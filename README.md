@@ -1,264 +1,110 @@
-# legalaid-documentation
-LegalAId - KI-gestützte Rechtsberatung für Geflüchtete. Enthält Dokumentation, Workflow-Diagramme und lokale Installationsanleitungen. Open Source (MIT/Apache 2.0).
-# LegalAId - Open-Source Legal-RAG für barrierefreie Migrationsrechtsberatung
+# LegalAId – Open-Source-Werkzeuge für die Migrationsrechtsberatung
+
+> **Status Dezember 2026 – Neuausrichtung.** LegalAId wird als Stufenmodell weiterentwickelt: **Stufe 0** (läuft: statischer Checklisten-Editor mit Fristenrechner und Quellenkorpus, kein LLM, DSGVO-arm by design), **Stufe 1** (RAG-Recherche auf eigenem Rechtskorpus, gehostet beim späteren Trägerverein), **Stufe 2** (serverseitige Spracherkennung mit Human-in-the-Loop). Details: [`docs/ROADMAP-2026.md`](docs/ROADMAP-2026.md). Frühere Planungen (Browser-Whisper, 6-Monats-MVP) sind überholt und wurden ehrlich korrigiert – siehe Abschnitt „Korrekturen 2026".
 
 ## Projektmission
 
-LegalAId ist ein **offenes, kostenloses Software-Framework** für KI-gestützte Rechtsberatung im Migrationsrecht. Wir ermöglichen **Berater:innen von NGOs, Refugee Law Clinics und Flüchtlingsberatungsstellen**, Geflüchtete systematisch auf Behördentermine vorzubereiten – mit **vertrauenswürdiger Technologie, ohne Cloud-Abhängigkeit**.
+LegalAId ist ein **offenes, kostenloses Softwareprojekt** für die Terminvorbereitung im Migrationsrecht. Wir ermöglichen **Berater:innen von NGOs, Refugee Law Clinics und Flüchtlingsberatungsstellen**, Geflüchtete systematisch auf Behördentermine vorzubereiten – mit **nachvollziehbaren Quellen, ohne Klientendaten-Verarbeitung, ohne Cloud-Zwang**.
 
 ### Was uns wichtig ist
-- **Open Source & kostenlos** - keine Lizenzgebühren, selbst-hostbar
-- **Vertrauenswürdig** - 5-Layer Quality Assurance gegen Halluzinationen  
-- **Barrierefrei** - WCAG 2.1 AA, 10 Sprachen, Offline-First
-- **Datenschutzkonform** - lokal offline (Qwen 2.5 7B), keine Cloud-Abhängigkeit
-- **Nutzer:innen-zentriert** - Human-in-the-Loop, Berater:innen-Dashboard
+- **Open Source & kostenlos** – keine Lizenzgebühren, selbst-hostbar
+- **Quellengebunden** – jede Checklistenposition trägt ihre Rechtsgrundlage; kein „KI behauptet etwas"
+- **Datenschutz by design** – Stufe 0 verarbeitet keinerlei personenbezogene Daten (nur Fall-Pseudonyme im lokalen Browser-Speicher); keine Cloud-Abhängigkeit
+- **Ehrlich statt Hype** – Leistungsgrenzen werden dokumentiert, nicht versprochen
+- **Praxisnah** – ein konkreter Use Case (Verlängerung/Aufenthaltstitel) statt Universal-Lösung
 
 ---
 
-## Die Herausforderung
+## Die Herausforderung (Stand: Dezember 2026)
 
 ### Das Problem in Deutschland
-- **800+ NGOs** beraten jährlich **hunderttausende Geflüchtete** im Migrationsrecht
-- **Sprachbarrieren**: 40-60% sprechen kein Deutsch, professionelle Dolmetschung kostet 80-150€/Std
-- **Terminausfälle**: 30-40% scheitern wegen fehlender Dokumente → Monate Verzögerung
-- **Wissensmonopol**: Rechtsdatenbanken kosten 60-200€/Monat (Beck-Online, Juris)
-- **Überlastung**: 350.000+ Asylanträge 2024, Behörden & Beratungsstellen am Limit
+- Rund **3,2 Mio. Schutzsuchende** leben in Deutschland; der Bestand – nicht der Zugang – bestimmt den Beratungsbedarf ([Destatis, Mai 2026](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/05/PD26_162_125.html))
+- **168.543 Asylanträge 2025**, Erstanträge −50,7 % gegenüber 2024 – aber Verlängerungs-, Bleiberechts- und Familiennachzugsfälle bleiben konstant hoch ([BAMF, Januar 2026](https://www.bamf.de/SharedDocs/Meldungen/DE/2026/260112-asylzahlen-dezember-und-gesamtjahr-2025.html))
+- **GEAS-Umstellung**: Das neue Gemeinsame Europäische Asylsystem (VO (EU) 2024/1347 u. a.) gilt seit dem **12.06.2026**; das deutsche Anpassungsgesetz wurde am 28.04.2026 verkündet. Beratungsstellen arbeiten sich parallel in neues Recht ein ([Bundesregierung](https://www.bundesregierung.de/breg-de/aktuelles/migration-geas-2382758), [Diakonie RWL Toolbox GEAS](https://www.diakonie-rwl.de/toolbox-geas))
+- **AVB-Kürzungen**: Die Förderung der Asylverfahrensberatung wurde ab 2027 drastisch reduziert (BAGFW: bis zu −73 % bei Ratsuchendenkapazität, final 6,5 Mio. € Nachtrag) – jede eingesparte Beratungsstunde zählt ([BAGFW-Factsheet, Sept. 2026](https://www.bagfw.de/fileadmin/user_upload/Veroeffentlichungen/Publikationen/Factsheet/Factsheet_AVB_der_BAGFW_Sept_2026.pdf), [bundestag.de](https://www.bundestag.de/presse/hib/kurzmeldungen-1233424))
+- **Terminausfälle wegen fehlender Dokumente** kosten Monate – genau hier setzt Stufe 0 an
 
-### Warum die Lage kritisch ist
-- Fachkräfteeinwanderungsgesetz (März 2024) + EU-Asylreform = neue Rechtsunsicherheit
-- NGOs arbeiten oft mit veralteter Rechtskenntnis
-- Manuelle Dokumentenprüfung benötigt Zeit, die aber nicht verfügbar ist
-
----
-
-## Die LegalAId-Lösung
-
-### Was macht LegalAId?
-
-**LegalAId ist eine Progressive Web App (PWA), die:**
-
-1. **Dokumentation systematisiert** 
-   - Automatische Checklisten für erforderliche Dokumente
-   - Pausierbare Workflows für unterbrechungsfreie Beratung
-
-2. **Sprachbarrieren überbrückt**
-   - Whisper.js (lokale Spracherkennung im Browser)
-   - 10 Sprachen: Arabisch, Türkisch, Farsi, Ukrainisch, Russisch, Somalisch, Albanisch, Serbisch, Tigrinya, Englisch
-
-3. **Rechtswissen demokratisiert**
-   - Legal-RAG (Retrieval Augmented Generation)
-   - Zugriff auf BVerwG-Urteile, Gesetzestexte, Verwaltungsanweisungen
-   - Hybrid Search: semantisch (Vector DB) + lexikalisch (BM25)
-
-4. **Vertrauen durch Qualitätssicherung**
-   - Layer 1: Context Engineering (nur aus belegbaren Quellen, nicht erfinden - daher RAG, Similarity Search)
-   - Layer 2: Source Tracking (jede Aussage bekommt Quelle)
-   - Layer 3: Confidence Scoring (0-100%)
-   - Layer 4: Human-in-the-Loop Dashboard (Berater:in prüft ab)
-   - Layer 5: Fallback-Logic (bei Unsicherheit: "Nicht verfügbar")
+### Korrekturen 2026 (Transparenz)
+Frühere Versionen dieses Repos enthielten Aussagen, die wir korrigieren müssen:
+- ~~„350.000+ Asylanträge 2024"~~ → 2025 waren es 168.543 ([BAMF](https://www.bamf.de/SharedDocs/Meldungen/DE/2026/260112-asylzahlen-dezember-und-gesamtjahr-2025.html))
+- ~~„Whisper.js Browser-Integration funktionsfähig / PoC erfolgreich"~~ → Der Browser-PoC erreichte **nicht** Produktionsqualität (Genauigkeit, Latenz, Modellgröße). Spracherkennung ist auf **Stufe 2** verschoben und serverseitig geplant (faster-whisper). **Whisper unterstützt kein Tigrinya** – die frühere Sprachliste war insoweit falsch
+- ~~„10 Sprachen"~~ → Stufe 0 ist deutschsprachig; Mehrsprachigkeit kommt schrittweise und nur für tatsächlich unterstützte Sprachen
+- ~~„RAG Query < 3s auf CPU"~~ → auf handelsüblicher CPU ohne GPU sind realistische Antwortzeiten deutlich höher; wir dokumentieren Benchmarks, statt Ziele zu behaupten (siehe [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md))
 
 ---
 
-## Architektur & Tech Stack
+## Die LegalAId-Lösung: Stufenmodell
 
-### 100% Open Source
+### Stufe 0 – läuft jetzt (statisch, kein LLM)
 
-```
-Frontend:
-   - Vue.js 3 PWA (TypeScript)
-   - Barrierefreie UI (WCAG 2.1 AA)
-   - Service Worker + IndexedDB (Offline)
-   - Whisper.js (10 Sprachen)
+Eine reine HTML/CSS/JS-Anwendung ohne Backend, ohne Tracking, ohne externe Skripte:
 
-Backend:
-   - FastAPI (Python)
-   - LlamaIndex (RAG-Framework)
-   - Hybrid Search: BGE-M3 (Vector) + BM25
-   - Qwen 2.5 7B (Apache 2.0, lokal via ONNX)
+1. **Kuratierte Checklisten** je Aufenthaltstitel (Verlängerung § 25/§ 26, Niederlassungserlaubnis § 9, Bleiberecht § 25b u. a.) – mit **Rechtsgrundlage pro Position**, Häkchen, Fall-Pseudonym, Druck-/Übergabeansicht und lokalem Editor für Behörden-spezifische Arbeitskopien
+2. **Fristenrechner § 81 Abs. 4 AufenthG** – berechnet Antragsfrist + Kulanz-Fenster (8 Wochen Praxispuffer), Hardship-Fall § 81 Abs. 4 S. 3 und Erwerbstätigkeit § 81 Abs. 5a, mit Ampel-Status
+3. **Quellkorpus** – 33 geprüfte Quellen (amtliche Werke nach § 5 UrhG, EUR-Lex, BAMF, asyl.net u. a.) mit Prüfstatus, Kuratierungsschema (JSON Schema) und Vier-Augen-Prinzip
 
-Database:
-   - Rechtsdaten: Scraper (BVerwG, VGH, VG)
-   - Sessions: IndexedDB (Browser)
-   - Skalierung: PostgreSQL (optional)
+**Rechtsstand der Daten: 10.12.2026** – inkl. GEAS-Anpassungen, Auslaufen des Chancenaufenthaltsrechts (§ 104c zum 31.12.2025) und der Übergangsfrist für §§ 25a/b bis 30.06.2027.
 
-Deployment:
-   - Docker Container
-   - Railway.app / Render.com (kostenlos MVP)
-   - Selbst-hostbar auf eigener Infrastruktur
-```
+### Stufen 1 und 2 (geplant)
+- **Stufe 1**: FastAPI + SQLite/sqlite-vec RAG-Recherche auf dem eigenen Quellkorpus, gehostet beim späteren Trägerverein / #LeaveNoOneBehind
+- **Stufe 2**: serverseitige Spracherkennung (faster-whisper, int8, DE/AR/TR), Human-in-the-Loop-Dashboard
+
+Details, Aufwandsschätzung (ca. 400–600 Personenstunden bis Stufe 1) und Entscheidungen: [`docs/ROADMAP-2026.md`](docs/ROADMAP-2026.md)
 
 ---
 
-## Projektentwicklung
+## Positionierung (Dezember 2026)
 
-### Abgeschlossene Konzeptphase 
+| Anbieter | Was es tut | Unser Unterschied |
+|----------|-----------|-------------------|
+| [Yakady gGmbH](https://www.yakady.de/de) | Case Management + Fragebögen (u. a. Asylfolgeantrag-Assistent, DE/EN/Dari) | Closed Source trotz Gemeinnützigkeit; wir: offener Code, selbst-hostbar, keine Klientendaten |
+| [GEAS-Tool](https://www.geas-tool.de/) / [geas-gesetz.de](https://www.frnrw.de/top/zwei-neue-arbeitshilfen-zur-geas-reform-online.html) | Kostenlose GEAS-Rechtsrecherche (satzgenau, asyl.net-Fundstellen) | Recherche only; wir: Workflow (Checklisten, Fristen, Terminvorbereitung) + Recherche-Quellen |
+| [KI-MBE / Minor Kontor](https://minor-kontor.de/ki-mbe/) | KI-Werkzeuge für Migrationsberatung | Unser Fokus: Nachvollziehbarkeit (Quelle pro Aussage), Open Source |
+| [Law & Orga](https://www.prototypefund.de/projects/law-orga) | Verwaltung für Refugee Law Clinics | Fallakten-Verwaltung; wir: inhaltliche Terminvorbereitung, komplementär nutzbar |
 
-- **Marktanalyse**: Law & Orga, Integreat-App, AsyLex evaluiert
-  - **Lücke identifiziert**: Keine Legal-RAG mit Qualitätssicherung + Terminvorbereitung
-  
-- **Technische Evaluation**: 
-  - 5 RAG-Frameworks getestet → LlamaIndex gewählt
-  - 3 LLMs evaluiert → Qwen 2.5 optimal für Deutsch
-  - 2 Vector DBs getestet → BGE-M3 implementiert
-  
-- **User Research**: 
-  - RLC Berlin, Hamburg
-  - Beratungsstellen Stuttgart + Tübingen
-  - Bedarfsermittlung abgeschlossen
-  
-- **Prototyping**: 
-  - Whisper.js Browser-Integration funktionsfähig
-  - Proof-of-Concept erfolgreich
-
-### MVP-Fokus: Verlängerung Aufenthaltserlaubnis
-
-Der MVP konzentriert sich auf einen realen Use-Case:
-- **Scenario**: Berater:in bereitet Geflüchtete auf Termin zur Aufenthaltserlaubnis-Verlängerung vor
-- **Session Manager**: 7 strukturierte Phasen
-- **Dokumenten-Checkliste**: 8 erforderliche Dokumente
-- **Terminvorbereitung**: Was muss die Person wissen? Welche Unterlagen mitnehmen?
-- **Sprachige Assistenz**: Audio-Input in 10 Sprachen
-
-### Alleinstellungsmerkmal
-
-**Erste Open-Source-Kombination aus:**
-- Legal-RAG (spezialisiert auf Migrationsrecht)
-- 5-Layer Quality Assurance (gegen Halluzinationen)
-- Berater:innen-Dashboard (Human-in-the-Loop)
-- Terminvorbereitung-Workflows
-- Kostenlos + selbst-hostbar + vertrauenswürdig
-
-**Im Unterschied zu:**
-| Projekt | LegalAId | Unterschied |
-|---------|----------|------------|
-| Law & Orga | X | Keine KI, keine Terminvorbereitung, keine QS |
-| Integreat | X | Keine juristische Tiefe, kein RAG, keine QS |
-| Harvey AI | X | Kommerziell (500€+), nicht spezialisiert, proprietär |
+Alleinstehend ist die Kombination: **offen + quellengebunden + Fristenrechner für § 81 Abs. 4 + kostenlos trotz AVB-Kürzungen**. Rechtliche Einordnung: LegalAId ist ein Beratungs-Werkzeug (Vorbereitung, Information, Quellen), keine Rechtsberatung im RDG-Sinne.
 
 ---
 
-## Zielgruppe und geplante Verbreitung
+## Projektentwicklung – ehrlicher Stand
 
-### Primär: Berater:innen von NGOs
+**Erledigt (Konzeptphase 2025)**
+- Marktanalyse und Use-Case-Fokus „Verlängerung Aufenthaltserlaubnis" – bleibt valide
+- Whisper-PoC im Browser: **abgeschlossen und verworfen** (nicht produktionsreif; Ergebnis dokumentiert). Spracherkennung serverseitig auf Stufe 2 verschoben
+- Kuratierung der Rechtsgrundlagen (§§ 9, 25, 25b, 26, 81 AufenthG, GEAS-Verordnung) gegen gesetze-im-internet.de verifiziert
 
-- **Refugee Law Clinics** (35+ aktiv: Berlin, München, Frankfurt, Hamburg, etc.)
-- **NGO-Beratungsstellen**: Pro Asyl, Flüchtlingsräte, Caritas-Migrationsberatung
-- **Sozialverbände**: Diakonie, AWO
+**Erledigt (Dezember 2026)**
+- **Stufe-0-Prototyp** gebaut und als Demo deploybar: Checklisten-Editor, Fristenrechner, Quellenkorpus, JSON-Schemas, Kuratierungsprozess, Daten-Export/Import
 
-### Sekundär (Phase 2, ab Monat 5): Geflüchtete direkt
-
-- PWA-Link von Berater:innen
-- Self-Service Vorbereitung
-- Mehrsprachige Oberfläche
-
-### Verbreitungs-Netzwerk
-
-- **Law & Orga Kooperation** (Netzwerk aus 35 RLCs)
-- **#LeaveNoOneBehind Initiative** (NGO-Hosting + Verbreitung)
-- **RLC Deutschland e.V.** Jahrestreffen (Mai 2026)
-- **Beta-Partner**: RLC Netzwerke, hamburgasyl, Caritas + DRK Stuttgart
-- **GitHub Community** + Discord Support
-
----
-
-## Meilensteine (Teil 1 - 6 Monate Planung)
-
-### Monat 1-2: Foundation
-- GitHub Repo, CI/CD (GitHub Actions)
-- Vue.js PWA Boilerplate (TypeScript)
-- IndexedDB Schema für Sessions
-- Rechtsdaten-Scraper (initial 500 BVerwG-Urteile)
-
-### Monat 2-3: Core MVP (Use-Case: Verlängerung)
-- Session Manager + State Machine (7 Phasen)
-- Dokumenten-Checkliste (8 Dokumente)
-- Terminvorbereitung-Workflow
-- Whisper.js Integration (10 Sprachen)
-- FastAPI Backend + LlamaIndex RAG
-
-### Monat 3-4: Quality Assurance
-- 5-Layer Quality System implementieren
-- Confidence Scoring
-- Reasoning Traces & Source Attribution
-- Human-in-the-Loop Dashboard
-
-### Monat 4-5: Polish
-- UI/UX Refinement
-- Performance Tuning
-- Video-Tutorials (Deutsch + Englisch)
-- Barrierefreiheits-Audit
-
-### Monat 6: Beta + Launch
-- 3 NGO Beta-Testung
-- Public GitHub Release
-- Dokumentation finalisieren
-- Community-Setup (Discord, etc.)
-
----
-
-## Teil 2 - 4 Monate Planung: Second Stage
-
-### Ziel: Von Prototyp zu nachhaltigem Ökosystem
-
-**Community-Aufbau & Support**
-- Monatliche "Office Hours" für NGO-Support
-- Discord mit Kanälen (User, Developer, Translator)
-- Quarterly Meetups (hybrid) mit RLCs
-- Onboarding-Dokumentation
-
-**Intensive User Testing & UX**
-- Feldtests mit 10 NGOs über 4 Monate
-- A/B-Testing verschiedener Workflows
-- Usability-Tests mit realen Geflüchteten
-- Barrierefreiheits-Audit durch Expert:innen
-
-**Nachhaltiges Finanzierungsmodell**
-- Gründung gemeinnütziger Verein oder gUG
-- Spendeninfrastruktur (Betterplace, OpenCollective)
-- Anschlussförderungen (Mozilla, Mercator Stiftung)
-- Hosting-Verhandlungen mit #LeaveNoOneBehind
-
-**Technische Erweiterung**
-- Zusätzliche Use-Cases (Familiennachzug, Erstantrag)
-- Skalierung zu 72B Modell (optional)
-- Multi-Tenancy für Shared-Hosting
-
-**Erfolgsindikatoren:**
-- 50+ aktive NGOs
-- Selbsttragende Community
-- 5+ externe Contributor:innen
-- Nachhaltiges Finanzierungsmodell etabliert
+**Als Nächstes**
+- Pilotmessung vorbereiten ([`docs/PILOT-MESSDESIGN.md`](docs/PILOT-MESSDESIGN.md)): Vorbereitungszeit pro Fall, Vollständigkeitsquote der Unterlagen, SUS
+- Stufe 1 (RAG) nach Pilot-Validierung
 
 ---
 
 ## Lizenz & Open Source
 
-- **Lizenz**: MIT (oder Apache 2.0 für Backend)
+- **Code**: MIT (siehe [LICENSE](LICENSE)). Für Stufe 1 wird ein Wechsel auf AGPL-3.0 geprüft (Copyleft gegen unbeaufsichtigte Kommerzialisierung); Entscheidung im Trägerverein
+- **Daten/Checklisten**: Kuratierung nur aus amtlichen Werken (§ 5 UrhG gemeinfrei) oder mit ausdrücklicher Erlaubnis; urheberrechtlich geschützte Datenbanken (z. B. asyl.net) werden ausschließlich verlinkt, nicht kopiert
 - **Repository**: https://github.com/open-legal-aid
-- **Commitments**: 
-  - Alle Komponenten Open Source
-  - Kostenlos für NGOs
-  - Selbst-hostbar
-  - Keine proprietären Abhängigkeiten
 
 ---
 
 ## Weiterführende Ressourcen
 
-- **Concept Document**: `/docs/ARCHITECTURE.md` (detaillierte Tech-Docs)
-- **Development Guide**: `/docs/DEVELOPMENT.md`
-- **Whisper POC Status**: `/docs/WHISPER.md` (aktueller Stand)
-- **Deployment Guide**: `/docs/DEPLOYMENT.md`
-- **Community**: Discord (Link folgt nach Launch)
+- **Roadmap & Stufenmodell 2026**: [`docs/ROADMAP-2026.md`](docs/ROADMAP-2026.md)
+- **Pilot-Messdesign**: [`docs/PILOT-MESSDESIGN.md`](docs/PILOT-MESSDESIGN.md)
+- **Architektur**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Community & Beiträge**: [`docs/COMMUNITY.md`](docs/COMMUNITY.md)
+- *Geplant, noch nicht vorhanden:* DEVELOPMENT.md, DEPLOYMENT.md (folgen mit Stufe 1)
 
 ---
 
 ## Kontakt & Support
 
-- **Lead**: Dave Tjiok (tjiokdave@gmail.com)
+- **Lead**: Dave Tjiok
 - **GitHub**: https://github.com/open-legal-aid
-
 
 ---
 
-**LegalAId – Open-Source Legal-RAG für barrierefreie Migrationsrechtsberatung**
+**LegalAId – offene Werkzeuge für die Migrationsrechtsberatung. Keine Rechtsberatung; alle Angaben ohne Gewähr, Rechtsstand jeweils vermerkt.**

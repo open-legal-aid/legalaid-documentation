@@ -169,9 +169,9 @@ refactor: Code restructuring (emoji)
 test: Add/update tests (emoji)
 
 Examples:
-feat: Add Whisper Arabic support
-fix: Correct confidence scoring calculation
-docs: Update deployment guide for Railway
+feat: Add checklist profile for § 9 AufenthG
+fix: Correct deadline calculation for § 81 Abs. 4 hardship cases
+docs: Update curation process for GEAS sources
 ```
 
 ---
@@ -226,7 +226,7 @@ Example: 1.0.0 (MVP Release)
 ### Changelog Format
 
 ```markdown
-## [1.0.0] - 2025-06-30
+## [1.0.0] - YYYY-MM-DD (illustratives Beispiel)
 ### Added
 - Whisper.js multilingual audio input
 - 5-Layer QA system implementation
@@ -385,7 +385,7 @@ We recognize all contributions on:
 A: Yes (MIT License). But if you do, please support upstream development with donations.
 
 **Q: Is LegalAId production-ready?**
-A: MVP by June 2025. Beta testing with 3 NGOs. Use at your own risk before 1.0.0.
+A: Stage 0 (checklists, deadline calculator, source corpus – no AI, no personal data) is live as a demo and will be piloted with NGOs. Stages 1 (RAG) and 2 (speech) follow after pilot validation; see docs/ROADMAP-2026.md. Use at your own risk before 1.0.0.
 
 **Q: How accurate is the legal AI?**
 A: Never used alone. Always reviewed by qualified Berater:innen. 5-Layer QA + Human-in-the-Loop required.
@@ -394,10 +394,10 @@ A: Never used alone. Always reviewed by qualified Berater:innen. 5-Layer QA + Hu
 A: Yes. Docker-based self-hosting supported. #LeaveNoOneBehind offers managed hosting too.
 
 **Q: What languages are supported?**
-A: MVP: German + 9 others (Arabic, Turkish, Farsi, Ukrainian, Russian, Somali, Albanian, Serbian, Tigrinya).
+A: Stage 0 is German-only (no AI language features). Multilingual support is planned step by step for actually supported languages (Stages 1–2: e.g. Arabic, Turkish). Note: Whisper does not support Tigrinya – earlier claims were corrected in 2026.
 
 **Q: Is it free?**
-A: Yes. MIT License. Code is free. Deployment is your cost (or free via Railway/Render).
+A: Yes. MIT License. Code is free. Stage 0 runs on any static host (or fully offline). From Stage 1, managed hosting via the future association / #LeaveNoOneBehind is planned.
 
 ---
 
@@ -412,5 +412,5 @@ A: Yes. MIT License. Code is free. Deployment is your cost (or free via Railway/
 
 **Join us in democratizing legal knowledge for migration counseling! 🚀**
 
-*Last Updated: December 2025*
+*Last Updated: December 2026 (see docs/ROADMAP-2026.md for the 2026 realignment)*
 *Status: Community Building Phase*
